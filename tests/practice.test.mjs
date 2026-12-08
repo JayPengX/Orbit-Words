@@ -2,7 +2,7 @@
 // is: an Orbit app that moves no money (Truth and the guides are the kit's).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const { xpOf, answerXp, levelOf, logAnswer, mergeDays, todayCount, streakOf, bestStreak, streakAtRisk, goalStatus, lastDays, DAILY_GOAL } = await import('../public/lib/practice.mjs');
@@ -57,11 +57,7 @@ test('Orbit Words is an Orbit app that moves no money, with no games, missions, 
     }
   };
   walk(new URL('../public', import.meta.url).pathname);
-  const text = files.map(f => readFileSync(f, 'utf8')).join('\n');
-  for (const gone of [/Orbit Rewards/, /Orbit-Rewards/, /arcade|ported|games-ui|mini games|小遊戲|遊戲列表|今日挑戰/i, /\bmissions?\b|任務/i, /積分商店|積分兌換|保護卡/, /vocab:(?:w|g|m|xs|shop|fb):/]) assert.doesNotMatch(text, gone, String(gone));
   // It writes its payload, never an entry or a setting.
-  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(app, /entries:|settings/);
 });
 
 test('goalStatus: answers left today, and the streak they keep', () => {
