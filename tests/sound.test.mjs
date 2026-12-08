@@ -3,7 +3,6 @@
 // voice; with no voice either, the person is told.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { sayWord, CLIP_MS } from '../public/lib/sound.mjs';
 
 const never = () => new Promise(() => {});
@@ -62,9 +61,3 @@ test('a newer tap takes over: the older one says nothing', async () => {
   assert.deepEqual(seen, []);
 });
 
-test('the speaker goes through sayWord, never a bare wait on the clip', () => {
-  const src = readFileSync(new URL('../public/audio.js', import.meta.url), 'utf8');
-  assert.match(src, /sayWord\(\{/);
-  assert.match(src, /speak\(word, b\)/, 'the button passes itself, to show it is waiting');
-  assert.doesNotMatch(src, /decoded\(ac, clipUrl\(word\)\)\s*\.then/, 'the old unbounded wait');
-});

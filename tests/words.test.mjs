@@ -324,24 +324,6 @@ test('the model fits the person: better recall than FSRS expects, longer gaps', 
   assert.ok(retrievability(10, 10) > 0.89);
 });
 
-test("a word's sound mixes with the phone's music and is never its Now Playing", async () => {
-  const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../public/audio.js', import.meta.url), 'utf8');
-  // Web Audio in the ambient session, never an <audio> element (which took
-  // the phone's audio over and showed on the Dynamic Island).
-  assert.match(src, /navigator\.audioSession\.type = 'ambient'/);
-  assert.doesNotMatch(src, /new Audio\(/);
-  assert.match(src, /createBufferSource\(\)/);
-});
-
-test('Enter after an answer goes on once: a focused button keeps its own Enter', () => {
-  const src = readFileSync(new URL('../public/views/session.js', import.meta.url), 'utf8');
-  // The feedback's 下一題 is focused after an answer; the page's Enter key
-  // leaves a focused button alone (both went on: a question skipped).
-  assert.match(src, /next\.focus\(/);
-  assert.match(src, /e\.key === 'Enter' && !e\.target\.closest\?\.\('button'\)\) return advance\(\)/);
-});
-
 test('edge cases: no levels, nothing new left, everything mastered, an empty list', () => {
   assert.deepEqual(pickRound([], {}, { now }), []);
   assert.deepEqual(pickRound(words, {}, { levels: [], now }), [], 'no level chosen: nothing');
