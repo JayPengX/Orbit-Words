@@ -15,3 +15,4 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 進度 after a quiet spell: when you last practised and the answers in all — `public/views/progress.js`, `public/lib/i18n.mjs`: `chartQuiet`, `stLastDay`
 - Streaks — `public/views/today.js`: `streak`
 - 用新字聊天 (a chat in English using the new words, each line fixed) — `public/lib/i18n.mjs`, `public/views/chat.js`: `用新字聊天`, `words-chat`
+- A word's sound plays with the iPhone on silent (loud while it's said, ambient again after, music only dipping; Jay 12-13) — `public/lib/sound.mjs`, `public/audio.js`: `loud`, `quiet`

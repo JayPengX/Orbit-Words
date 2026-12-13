@@ -38,3 +38,25 @@ export async function sayWord({ clip, start, voice, current = () => true, notice
   notice(why);
   return 'none';
 }
+
+// The phone's sound session while a word is said (Safari's navigator.audioSession): 'playback', which
+// plays with the silent switch on (music dips or pauses for the word), then 'ambient' again, which
+// mixes and lets music go on (Jay 12-13: on silent, the speaker played nothing; he chose it to
+// play anyway). loud(session) says it loud and answers the way back (once; a newer word's own
+// way back is its own: `current()` false, nothing done).
+export const LOUD = 'playback';
+export const QUIET = 'ambient';
+export function loud(session, current = () => true) {
+  const put = type => {
+    try {
+      if (session) session.type = type;
+    } catch {}
+  };
+  put(LOUD);
+  let done = false;
+  return () => {
+    if (done || !current()) return;
+    done = true;
+    put(QUIET);
+  };
+}

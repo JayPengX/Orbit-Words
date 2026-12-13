@@ -1,10 +1,10 @@
 // Pronunciation: every word has a recording in Microsoft's neural voice
-// (data/audio, en-US Jenny), played through Web Audio in iOS's "ambient"
-// audio session: it mixes with whatever is playing (music goes on) and is
-// never the phone's Now Playing (no player on the Dynamic Island or the lock
-// screen), as a game's sounds. (An <audio> element took the phone's audio
-// over: music stopped, and the clip showed as Now Playing.) Like any ambient
-// sound, the ring/silent switch silences it. The context is woken in the tap
+// (data/audio, en-US Jenny), played through Web Audio, never the phone's Now
+// Playing (no player on the Dynamic Island or the lock screen). (An <audio>
+// element took the phone's audio over: music stopped, and the clip showed as
+// Now Playing.) iOS's audio session is "ambient" (mixes, music goes on) but
+// "playback" while a word is said, so the ring/silent switch never silences
+// it (Jay 12-13, on silent: music dips for the word; lib/sound.mjs loud). The context is woken in the tap
 // that asks for a word (iOS starts sound only from a tap), and stays awake,
 // so later words play from code too. Without the clip in 2.5 s (a slow or
 // no connection, a missing file, no Web Audio, a context iOS stopped): the
@@ -13,7 +13,7 @@
 // The speed is the person's (state.opt.rate, 0.75 to 1.25).
 import * as kit from '#kit/orbit.mjs';
 import { pickVoice } from './lib/voice.mjs';
-import { sayWord, late } from './lib/sound.mjs';
+import { sayWord, late, loud } from './lib/sound.mjs';
 import { el, toast } from './ui.js';
 import { ico } from './views/chrome.js';
 import { state, t } from './shell.js';
@@ -22,9 +22,10 @@ export const RATES = [0.75, 1, 1.25];
 const rate = () => (RATES.includes(state.opt.rate) ? state.opt.rate : 1);
 const clipUrl = word => `./data/audio/${encodeURIComponent(word.word)}.mp3`;
 
-// Safari 16.4+: the page's sound is ambient (mixes, not Now Playing).
+// Safari 16.4+: the page's sound is ambient (mixes, not Now Playing), loud only while a word is said.
+const session = typeof navigator !== 'undefined' ? navigator.audioSession : null;
 try {
-  if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+  if (session) session.type = 'ambient';
 } catch {}
 const Ctx = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 let ctx = null;
@@ -93,7 +94,7 @@ const wakeVoice = () => {
     speechSynthesis.speak(new SpeechSynthesisUtterance(''));
   } catch {}
 };
-function voiceSpeak(text) {
+function voiceSpeak(text, done) {
   if (!hasSpeech) return false;
   if (!voices.length) loadVoices();
   try {
@@ -102,6 +103,7 @@ function voiceSpeak(text) {
     if (v) u.voice = v;
     u.lang = v?.lang || 'en-US';
     u.rate = 0.95 * rate();
+    u.onend = u.onerror = done;
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     speechSynthesis.speak(u);
     return true;
@@ -110,12 +112,13 @@ function voiceSpeak(text) {
   }
 }
 // The clip plays only on a running context; one still waking gets a moment.
-async function startClip(ac, buffer) {
+async function startClip(ac, buffer, done) {
   if (ac.state !== 'running') await late(ac.resume(), 600).catch(() => {});
   if (ac.state !== 'running') return false;
   const src = ac.createBufferSource();
   src.buffer = buffer;
   src.playbackRate.value = rate();
+  src.onended = done;
   src.connect(ac.destination);
   src.start();
   playing = src;
@@ -131,9 +134,11 @@ const tellNoSound = (why, word) => {
 // btn: the speaker tapped, shown busy while its clip is on the way.
 export function speak(word, btn) {
   if (!word) return;
+  const mine = ++asked;
+  // (Loud before the context wakes: the silent switch doesn't mute the word; quiet again once it's said.)
+  const quiet = loud(session, () => mine === asked);
   wakeVoice();
   const ac = context();
-  const mine = ++asked;
   try {
     playing?.stop();
   } catch {}
@@ -144,11 +149,11 @@ export function speak(word, btn) {
   const mute = globalThis.ORBIT_TEST?.flags?.vocabNoSound;
   sayWord({
     clip: () => (ac && !mute ? decoded(ac, clipUrl(word)) : Promise.reject(new Error('no web audio'))),
-    start: buffer => startClip(ac, buffer),
-    voice: () => !mute && voiceSpeak(word.word),
+    start: buffer => startClip(ac, buffer, quiet),
+    voice: () => !mute && voiceSpeak(word.word, quiet),
     current: () => mine === asked,
     notice: why => tellNoSound(why, word)
-  }).finally(() => {
+  }).then(how => how === 'none' && quiet()).finally(() => {
     clearTimeout(busy);
     btn?.removeAttribute('aria-busy');
   });
