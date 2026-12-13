@@ -15,6 +15,7 @@ import * as kitUI from '#kit/ui.mjs';
 import * as kit from '#kit/orbit.mjs';
 import { passSync } from '#kit/pass-sync.mjs';
 import * as fmtKit from '#kit/format.mjs';
+import { deviceCopy } from '#kit/device-copy.mjs';
 import { orbitSession, tabBar, topActions, installGate, watchUpdates, schedulePush, notify, keepOffline, storedAccount, cachedPayload } from '#kit/orbit.mjs';
 import { loadWords, loadHints, loadMore, keyOf, stateOf, warmMeanings } from './lib/words.mjs';
 import { DAILY_GOAL, streakAtRisk, goalStatus } from './lib/practice.mjs';
@@ -50,20 +51,9 @@ const absorb = decoded => Object.assign(state, mergeCopy(state, decoded));
 // is written over it, whenever it may have changed (the kit's pass-sync.mjs), so a
 // phone that was offline, or another device's newer progress, is never
 // written over.
-const LOCAL_KEY = 'orbit-words.progress.v1';
-async function keepLocal() {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ account: storedAccount(), payload: await encodePayload(state) }));
-  } catch {}
-}
-function localCopy() {
-  try {
-    const kept = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
-    return kept && kept.account === storedAccount() ? kept.payload : null;
-  } catch {
-    return null;
-  }
-}
+const local = deviceCopy('orbit-words.progress.v1', storedAccount);
+const keepLocal = () => local.keep(() => encodePayload(state));
+const localCopy = local.read;
 const pass = passSync(q, {
   decode: decodePayload,
   encode: () => encodePayload(state),

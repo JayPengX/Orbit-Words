@@ -6,19 +6,7 @@ import { packProgress, unpackProgress, mergeProgress, mergeCal } from './words.m
 import { mergeDays, mergeLog, mergeDevices, daysWithDevices, mergeDeviceLogs, logWithDevices } from './practice.mjs';
 import { mergeMarks } from './review.mjs';
 import { mergeContests } from './contest.mjs';
-
-async function gzipB64(text) {
-  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-async function gunzipB64(b64) {
-  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).text();
-}
+import { gzipB64, gunzipB64 } from '#kit/gzip.mjs';
 
 // A payload → the progress (unpackProgress), or null when it isn't one this
 // app can read (never saved over: see pass-sync.mjs).
