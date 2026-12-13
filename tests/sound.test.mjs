@@ -61,3 +61,32 @@ test('a newer tap takes over: the older one says nothing', async () => {
   assert.deepEqual(seen, []);
 });
 
+
+// Jay 12-13: on silent the speaker played nothing (the session was 'ambient', which the silent switch
+// mutes); he chose it to play anyway. Loud ('playback') while a word is said, 'ambient' again after.
+test('a word is said loud, with the silent switch on, then the session is quiet again', async () => {
+  const { loud, LOUD, QUIET } = await import('../public/lib/sound.mjs');
+  const session = { type: QUIET };
+  const back = loud(session);
+  assert.equal(session.type, LOUD, 'playback while the word is said: the silent switch doesn\'t mute it');
+  assert.equal(LOUD, 'playback');
+  back();
+  assert.equal(session.type, QUIET, 'ambient again: music goes on');
+  session.type = LOUD;
+  back();
+  assert.equal(session.type, LOUD, 'once only');
+});
+
+test("an older word's end never quiets a newer word", async () => {
+  const { loud, LOUD } = await import('../public/lib/sound.mjs');
+  const session = { type: 'ambient' };
+  let asked = 1;
+  const first = loud(session, () => asked === 1);
+  asked = 2;
+  const second = loud(session, () => asked === 2);
+  first();
+  assert.equal(session.type, LOUD, 'the second word still loud');
+  second();
+  assert.equal(session.type, 'ambient');
+  assert.doesNotThrow(() => loud(null)(), 'no audio session (not Safari): nothing to do');
+});
