@@ -1,5 +1,5 @@
 // Orbit Words' own switches in the kit's 測試工具 (hidden until unlocked:
-// Orbit Pass › seven taps on 除錯紀錄). Each is read where that state is
+// Orbit Pass › seven taps on 一般). Each is read where that state is
 // decided, as globalThis.ORBIT_TEST?.flags?.<name>; the kit's clock, network
 // and test-notice switches work here as everywhere. A switch changes only what
 // is shown or read: nothing is saved to the pass, nothing new is sent.
