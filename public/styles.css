@@ -280,8 +280,8 @@ h1, h2, h3, p { margin: 0; }
 .just .choice.right, .just .slot.right { animation: w-right var(--q-dur-bouncy) var(--q-spring-bouncy); }
 .just .choice.wrong, .just .slot.wrong { animation: w-shake 0.42s ease; }
 /* (Its content rises, not the card: a transform on it would carry the pinned 下一題 with it.) */
-.answered.just > .verdict { animation: w-fade 0.25s ease both; }
-.answered.just > .verdict > :not(.next-bar) { animation: w-rise var(--q-dur-smooth) var(--q-spring-smooth) both; }
+.answered.just > .verdict { animation: w-fade 160ms ease-out both; }
+/* One fade for the whole answer. The prompt and Next stay anchored. */
 @keyframes w-right { 35% { transform: scale(1.05); } }
 @keyframes w-shake { 15% { transform: translateX(-6px); } 35% { transform: translateX(5px); } 55% { transform: translateX(-3px); } 75% { transform: translateX(2px); } }
 @keyframes w-rise { from { opacity: 0; transform: translateY(14px); } }
