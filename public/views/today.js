@@ -109,7 +109,7 @@ function goalHero() {
   const done = Math.min(today, DAILY_GOAL);
   const flame = el('i', { class: 'gl', html: ico('flame') });
   return hero('book', t('todayWords'), heroPill('sliders', chosen.length ? levelsText(chosen) : t('pickLevel'), openPrefs, t('prefsTitle')), [
-    el('div', { class: 'hero-main' }, [big(String(words.length), ` ${t('wordsUnit')}`), el('span', { class: `hero-streak${streak ? ' is-on' : ''}`, 'aria-label': t('streakDays', { n: streak }) }, [flame, el('b', { class: 'num', text: String(streak) }), el('small', { text: t('streakTitle') })])]),
+    el('div', { class: 'hero-main study-progress', style: `--done:${Math.round(done / DAILY_GOAL * 100)}%` }, [big(String(words.length), ` ${t('wordsUnit')}`), el('span', { class: `hero-streak${streak ? ' is-on' : ''}`, 'aria-label': t('streakDays', { n: streak }) }, [flame, el('b', { class: 'num', text: String(streak) }), el('small', { text: t('streakTitle') })])]),
     el('p', { class: 'hero-note', text: chosen.length ? mix || t('nothingLeft') : t('pickLevel') }),
     shown.length ? el('div', { class: 'up-words', style: `--n:${shown.length === 1 ? 1 : 2}` }, shown.map(w => el('span', { class: 'up-word' }, [el('b', { lang: 'en', class: 'q-fit', text: w.word })]))) : null,
     el('div', { class: 'q-hc-row' }, [heroBtn([t('go'), state.mode !== 'smart' ? t(`mode_${state.mode}`) : ''].filter(Boolean).join(' · '), () => startRound({ words }), { disabled: !chosen.length || !words.length, icon: 'play' })]),
