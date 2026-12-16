@@ -477,3 +477,9 @@ html.q-tabrail.q-desk .page { padding-top: calc(var(--q-top) + 20px); }
 .hero:has(.study-progress) { background: linear-gradient(150deg,var(--a-tint),var(--q-surface) 62%); }
 .hero .up-word { box-shadow: inset 0 0 0 1px var(--a-line); }
 @media (max-width:359px) { .hero .study-progress::before { display: none; } }
+
+
+.round-mix { display:flex; flex-wrap:wrap; gap:8px 16px; }
+.round-share { flex:1 1 auto; position:relative; font:600 14px/20px var(--q-font); padding-block-end:9px; }
+.round-share::after { content:""; position:absolute; inset:auto 0 0; height:4px; border-radius:6px; background:linear-gradient(to right,var(--q-accent) var(--share),var(--q-fill-3) var(--share)); }
+.hero .round-share { font-variant-numeric:tabular-nums; }
