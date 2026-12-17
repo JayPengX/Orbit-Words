@@ -463,3 +463,17 @@ html.run-lock, html.run-lock body { overflow: hidden; overscroll-behavior: none;
 /* A computer's page starts level with the side bar's name, never against the
    window's top edge (Jay 2026-11-14: "no gap on top"). */
 html.q-tabrail.q-desk .page { padding-top: calc(var(--q-top) + 20px); }
+
+/* Adaptive */
+
+/* The day's count says how far along on its own: no ring beside it, no wash on the card, no rim on
+   the words (flat, Jay 12-17: no lines, dots or orbits). */
+.study-progress .q-hc-big { margin-inline-end: auto; }
+html[data-app] .hero:has(.study-progress) { background: var(--q-surface); }
+html[data-app] .hero .up-word { box-shadow: none; }
+
+
+.round-mix { display:flex; flex-wrap:wrap; gap:8px 16px; }
+.round-share { flex:1 1 auto; position:relative; font:600 14px/20px var(--q-font); padding-block-end:9px; }
+.round-share::after { content:""; position:absolute; inset:auto 0 0; height:4px; border-radius:6px; background:linear-gradient(to right,var(--q-accent) var(--share),var(--q-fill-3) var(--share)); }
+.hero .round-share { font-variant-numeric:tabular-nums; }

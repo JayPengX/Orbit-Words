@@ -63,3 +63,7 @@ to `main` tests, stamps versions and deploys to Cloudflare.
 | The saved row's shape | Older copies still open; merging across devices (`tests/sync.test.mjs`) |
 | `data/words.json` | A recording per word, `hints.json` keys |
 | The grade or FSRS weights | 進度's numbers, rounds |
+
+## Adaptive preview
+
+Show the review, new and familiar word counts with their relative shares of the next round.
