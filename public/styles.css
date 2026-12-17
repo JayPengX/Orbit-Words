@@ -230,7 +230,7 @@ h1, h2, h3, p { margin: 0; }
 .slot.right { border-color: var(--win); color: var(--win); }
 .slot.wrong { border-color: var(--loss); color: var(--loss); }
 .letters { display: grid; justify-items: center; gap: 12px; margin-top: 16px; }
-.tile { aspect-ratio: 44 / 48; min-width: 0; padding: 0; border: 0; border-radius: min(12px, calc(90px / var(--n))); background: var(--accent); color: var(--accent-ink); font-size: min(20px, calc(170px / var(--n))); font-weight: 800; box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.tile { aspect-ratio: 44 / 48; min-width: 0; padding: 0; border: 0; border-radius: min(12px, calc(90px / var(--n))); background: var(--accent); color: var(--accent-ink); font-size: min(20px, calc(170px / var(--n))); font-weight: 800; }
 .tile:disabled { opacity: 0.15; }
 .spell-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 16px; }
 .spell-input { min-width: 0; padding: 12px 16px; border: 2px solid transparent; border-radius: var(--q-r-cell); background: var(--q-surface); color: var(--q-text); font: 500 20px/1.2 var(--q-font); }
