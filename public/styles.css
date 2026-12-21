@@ -31,7 +31,7 @@ h1, h2, h3, p { margin: 0; }
 .memory-card .none { padding: 16px 0; font-size: 14px; text-wrap: balance; }
 
 /* ---- The page (this file comes after the kit's, so its rules win a tie) ---- */
-.page { padding: 0 16px calc(40px + var(--q-nav)); }
+.page { padding: 0 var(--q-margin) calc(40px + var(--q-nav)); }
 .tab-panel .q-section { margin-top: var(--q-s-5); }
 .tab-panel .q-section-head { margin-bottom: var(--q-s-3); }
 .tab-panel .q-section-head h2 { font: var(--q-t-title3); }
