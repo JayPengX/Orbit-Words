@@ -227,7 +227,7 @@ function continueTiles() {
   const weak = recentMisses(state.words, state.progress, { n: state.size });
   const items = [
     due ? { icon: 'history', color: 'var(--q-orange)', name: t('dueCard'), line: t('dueCardSub'), value: due.toLocaleString(), data: { go: 'due' }, onTap: () => startRound({ dueOnly: true }), off: !chosen.length } : null,
-    { icon: 'book', color: 'var(--q-indigo)', name: full ? t('studyQuiz', { n }) : t('studyTitle'), line: full ? t('studyReady') : !next ? t('studyNone') : t('studyLine', { n: state.size }), value: full ? String(n) : `${n}/${state.size}`, data: { go: 'study' }, onTap: full ? () => startRound({ from: 'study' }) : startStudy, off: !full && (!next || !state.levels.length) },
+    { icon: 'book', color: 'var(--q-indigo)', name: t('studyTitle'), line: full ? t('studyQuiz', { n }) : !next ? t('studyNone') : t('studyLine', { n: state.size }), value: `${n}/${state.size}`, data: { go: 'study' }, onTap: full ? () => startRound({ from: 'study' }) : startStudy, off: !full && (!next || !state.levels.length) },
     weak.length ? { icon: 'target', color: 'var(--q-red)', name: t('weakTitle'), line: t('lastDays3'), value: String(weak.length), data: { go: 'weak' }, onTap: () => startRound({ list: weak }) } : null,
     // 用新字聊天 (the family's AI): the words just learned, used in a short chat.
     { icon: 'chat', color: 'var(--q-teal)', name: t('chatRow'), line: t('chatRowSub'), data: { go: 'chat' }, ai: true, onTap: () => import('./chat.js').then(m => m.openChat(nextRound())), off: !state.levels.length }

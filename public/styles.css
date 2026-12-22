@@ -681,12 +681,11 @@ html[data-app] .wbank .q-hc-big .dim {
   letter-spacing: 0;
 }
 html[data-app] .wbank-main small {
-  overflow: hidden;
   min-width: 0;
   color: var(--q-label-2);
   font: 400 13px/18px var(--q-font);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-align: end;
+  text-wrap: balance;
 }
 html[data-app] .wbank-lvs {
   display: grid;
