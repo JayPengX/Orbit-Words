@@ -101,7 +101,6 @@ export function reviewList(words, progress, cat, { marks = {}, sort = 'weak', qu
 // The word list (單字): by level and state (new, learning, mastered,
 // marked; 'all' for any), searched; in the list's own order (by level, then
 // A to Z) unless searched.
-export const STATES = ['all', 'new', 'learning', 'mastered', 'marked'];
 export function browse(words, progress, { level = 0, state = 'all', query = '', marks = {} } = {}) {
   const list = words.filter(w => (!level || w.level === level) && (state === 'all' || (state === 'marked' ? isMarked(marks, w.key) : stateOf(progress[w.key]) === state)) && matches(w, query));
   return query ? startsFirst(list, query) : list;

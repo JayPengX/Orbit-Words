@@ -19,7 +19,7 @@ import { cardOf, cardsPath, wordDiff } from '../lib/cards.mjs';
 let kitAI = null;
 const aiReady = import('#kit/ai.mjs').then(m => (kitAI = m), () => null);
 
-// How a word went wrong the last time, in one line (複習's rows, the flash
+// How a word went wrong the last time, in one line (單字's rows, the flash
 // cards): misspelt (crossed out, then where it differs), taken for another
 // word (選成 · that word and its meaning), not known, or missed by ear;
 // with how many misses all told. Null when it hasn't been missed.
@@ -48,7 +48,7 @@ let shell = null;
 let box = null;
 let lead = null;
 const buzz = haptic;
-// Where a word is drawn: the sheet, or (a wide screen's 複習 and 單字) the
+// Where a word is drawn: the sheet, or (a wide screen's 單字) the
 // pane beside the list (wordPane).
 const inSheet = { get box() { return box; }, get lead() { return lead; }, top: () => dialog?.scrollTo?.(0, 0) };
 let pane = null;
@@ -98,6 +98,8 @@ function cardFor(word) {
 // A wide screen: the word opened beside its list (DESIGN §10: a list and
 // what it opens, side by side), the one last opened there, else the list's
 // first. Null when there's nothing to show.
+// Another list picked (單字's chips): the pane takes that list's first word.
+export const forgetPane = () => (paneKey = '');
 export function wordPane(fallback) {
   const word = state.byKey.get(paneKey) || fallback;
   if (!word) return null;

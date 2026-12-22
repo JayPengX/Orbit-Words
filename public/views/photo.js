@@ -1,8 +1,8 @@
 // 拍一頁變單字卡 (Jay 11-10, the family's AI): a photo of a textbook page, a
 // word list or a worksheet. The AI (words-photo, Gemini Flash) reads off the
 // English words it teaches; the phone keeps only the list's own (a form
-// counts as its word) and offers them, all ticked, to star into 收藏, where
-// 複習 practises them. Only the picture is sent, on the tap.
+// counts as its word) and offers them, all ticked, to star: 單字's 收藏 then
+// practises them. Only the picture is sent, on the tap.
 import * as kitUI from '#kit/ui.mjs';
 import { el } from '../ui.js';
 import { state, t, hooks } from '../shell.js';

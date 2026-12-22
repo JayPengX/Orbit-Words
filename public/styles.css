@@ -1,8 +1,8 @@
 /* Orbit Words. The kit draws the frame (orbit.css: tokens, the tab bar,
    sheets, segmented controls, and its premium layer: page heads, hero cards,
    tiles, row cards, tags, stats). This file is the app's rose and its own
-   pieces, by screen: shared bits, 今天, the round's sheet, 複習 and 單字,
-   進度, a round / study / flash cards, the word's sheet. */
+   pieces, by screen: shared bits, 今天, the round's sheet, 單字 (with the
+   words to go back over), 進度, a round / study / flash cards, the word's sheet. */
 :root {
   color-scheme: light;
   /* Kit colours: <html data-app="vocab"> sets --q-accent; win/loss are the kit's meaning tokens. */
@@ -45,17 +45,17 @@ h1, h2, h3, p { margin: 0; }
 .hero-top .q-hc-eyebrow { min-width: 0; }
 .hero-top .q-hc-eyebrow > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .q-hc-eyebrow .gl { width: 16px; height: 16px; }
-.hero-pill { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 32px; margin: -2px -4px -2px 0; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.18); color: #fff; font: 600 13px/1 var(--q-font); white-space: nowrap; }
+.hero-pill { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 32px; margin: -2px -4px -2px 0; padding: 0 12px; border: 0; border-radius: 999px; font: 600 13px/1 var(--q-font); white-space: nowrap; }
 .hero-pill .gl { width: 15px; height: 15px; }
 .hero .q-hc-big { margin-top: 2px; }
 .q-hc-big .dim { font-size: 0.55em; opacity: 0.7; letter-spacing: 0; }
-.hero-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.24); overflow: hidden; }
-.hero-bar > i { display: block; height: 100%; border-radius: inherit; background: #fff; transition: width 0.4s ease; }
+.hero-bar { height: 8px; border-radius: 99px; overflow: hidden; }
+.hero-bar > i { display: block; height: 100%; border-radius: inherit; transition: width 0.4s ease; }
 .hero-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 /* Facts on the card are plain text, not capsules. */
-.hero-tag { display: inline-flex; align-items: center; gap: 4px; color: rgba(255, 255, 255, 0.86); font: 500 14px/18px var(--q-font); white-space: nowrap; }
+.hero-tag { display: inline-flex; align-items: center; gap: 4px; font: 500 14px/18px var(--q-font); white-space: nowrap; }
 .hero-tag .gl, .hero-note .gl { width: 14px; height: 14px; }
-.hero-note { display: flex; align-items: center; gap: 6px; color: rgba(255, 255, 255, 0.86); font: 500 14px/18px var(--q-font); }
+.hero-note { display: flex; align-items: center; gap: 6px; font: 500 14px/18px var(--q-font); }
 .hero .q-hc-row { flex-wrap: nowrap; margin-top: 4px; }
 .hero .q-hc-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 12px; white-space: nowrap; }
 .q-hc-btn .gl { width: 16px; height: 16px; }
@@ -131,12 +131,13 @@ h1, h2, h3, p { margin: 0; }
 .q-ritem.rate { gap: 12px; }
 .q-ritem.rate .q-seg { flex: 1; }
 
-/* ---- 複習 and 單字 ---- */
-.cat-seg { margin: 0 0 16px; }
+/* ---- 單字: the search, 拍照找單字, where the words stand and the levels as chips, a list's card, the list ---- */
 .empty-card { display: grid; justify-items: center; gap: var(--q-s-2); padding: var(--q-s-6) var(--q-s-4); text-align: center; }
 .empty-card p { color: var(--q-label-2); font: var(--q-t-subhead); }
-.tab-panel > .q-search, .q-section > .q-search { margin: 0 0 12px; }
-.level-chips { margin: 0 -16px 0; padding: 0 16px 4px; scroll-padding-inline: 16px; }
+:is(.tab-panel, .tab-col) > .q-search, .q-section > .q-search { margin: 0 0 12px; }
+:is(.show-chips, .level-chips) { margin: 0 -16px 0; padding: 0 16px 4px; scroll-padding-inline: 16px; }
+.show-chips { margin-bottom: 6px; }
+.level-chips + :is(.hero, .empty-card) { margin-top: 12px; }
 /* A word in a list: its sound, the word over its meaning (or how it went wrong), where it stands. */
 .words .wr { --q-ritem-sep: 60px; width: 100%; min-height: 60px; }
 .wr-main { flex: 1; min-width: 0; display: grid; gap: 1px; }
@@ -363,8 +364,8 @@ h1, h2, h3, p { margin: 0; }
 .try-err { color: var(--q-label-2); font-size: 15px; }
 
 /* ==== Every screen, either way up (Jay 2026-10-31; Orbit-Core DESIGN §10) ====
-   Wide (q-wide): 今天 and 進度 in two columns (three on q-w3), 複習 and 單字
-   their list beside the word opened (views/chrome.js columns, sheet.js
+   Wide (q-wide): 今天 and 進度 in two columns (three on q-w3), 單字
+   its list beside the word opened (views/chrome.js columns, sheet.js
    wordPane). A tab with one column (a round, the cards, the paper, an empty
    list) stays a phone's reading width in the middle. */
 :root.q-wide { --q-page-max: var(--q-wide-max, 1180px); }
@@ -388,11 +389,11 @@ h1, h2, h3, p { margin: 0; }
 .today-side > .wbank + .q-section .q-section-head { margin-top: 18px; }
 /* (Across two columns, today's words three to a row when they fill the rows.) */
 :root.q-w3 .wide-lead .up-words:is(:has(> :nth-child(6):last-child), :has(> :nth-child(3):last-child)) { --n: 3 !important; }
-/* 單字 and 複習: the word's column itself sticks (inside the grid, as tall as the list), so the
+/* 單字: the word's column itself sticks (inside the grid, as tall as the list), so the
    word beside the list stays in view all the way down (Jay 2026-11-06: it scrolled away with the
    list's first screen; a sticky pane inside a column only its own height never stuck). */
 :root.q-wide .tab-col:has(> .word-pane) { position: sticky; top: calc(env(safe-area-inset-top) + 12px); }
-:root.q-wide .tab-cols .level-chips { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+:root.q-wide .tab-cols :is(.show-chips, .level-chips) { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
 /* The word beside the list: the sheet's own content on a card that stays in view while the list scrolls. */
 .word-pane { position: sticky; top: calc(env(safe-area-inset-top) + 12px); max-height: calc(100dvh - env(safe-area-inset-top) - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px 20px; border-radius: var(--q-r-card); background: var(--q-surface); }
 .word-pane .q-card, .word-pane .q-rowcard { background: var(--q-fill-4, var(--q-fill-3)); }
@@ -429,8 +430,8 @@ h1, h2, h3, p { margin: 0; }
 .card-grid.deck-rail { row-gap: 18px; padding-top: 8px; }
 /* A round that fits the screen: the page doesn't scroll (app.js lockRound). */
 html.run-lock, html.run-lock body { overflow: hidden; overscroll-behavior: none; }
-/* 拍照找單字 (views/photo.js): the row in 單字, the page's words to star. */
-.photo-row { margin: var(--q-s-2) 0; }
+/* 拍照找單字 (views/photo.js): the tile in 單字, the page's words to star. */
+.photo-tile { margin: 0 0 12px; }
 .photo-words { display: grid; gap: var(--q-s-3); }
 .photo-lead, .photo-err { margin: 0 4px; font-size: 15px; line-height: 1.45; }
 .photo-list .q-ritem[disabled] { opacity: 0.55; }
@@ -469,57 +470,54 @@ html.q-tabrail.q-desk .page { padding-top: calc(var(--q-top) + 20px); }
 /* The day's count says how far along on its own: no ring beside it, no wash on the card, no rim on
    the words (flat, Jay 12-17: no lines, dots or orbits). */
 .study-progress .q-hc-big { margin-inline-end: auto; }
-html[data-app] .hero:has(.study-progress) { background: var(--q-surface); }
 html[data-app] .hero .up-word { box-shadow: none; }
 
 
 .round-mix { display:flex; flex-wrap:wrap; gap:8px 16px; }
 .round-share { flex:1 1 auto; position:relative; font:600 14px/20px var(--q-font); padding-block-end:9px; }
-.round-share::after { content:""; position:absolute; inset:auto 0 0; height:4px; border-radius:6px; background:linear-gradient(to right,var(--q-accent) var(--share),var(--q-fill-3) var(--share)); }
+.round-share::after { content:""; position:absolute; inset:auto 0 0; height:4px; border-radius:6px; background:linear-gradient(to right,var(--q-hc-on) var(--share),var(--q-hc-well) var(--share)); }
 .hero .round-share { font-variant-numeric:tabular-nums; }
 
 /* ==== Orbit's own look (DESIGN §11), once look.css: the app's pages, sheets and cards in the family look ==== */
-/* Orbit's own look for Words (docs/DESIGN.md §11; index.html says
-   data-look="native" and links this after styles.css). Every card is the
-   kit's graphite: 今天's goal, 單字卡's deck, a round's result, the paper's
-   score. Colour says what it names (a mode's tile, the goal met in green)
-   and the one main action (開始, in the app's colour); never a card's fill.
-   The rules say html[data-app] where the kit's own (loaded after) would win. */
+/* Orbit's own look for Words (docs/DESIGN.md). Each tab leads with the kit's
+   hero in the app's rose (Jay 12-22 "rich hero + glow": 今天's words, a
+   list's card in 單字, 進度's words mastered), its words the colour's own and
+   its pill, bars and the day's words on its wells; the other cards are the
+   kit's graphite, colour on what it names (a mode's tile, a list's tile).
+   The rules say html[data-app] where the kit's own would win. */
 
-/* ---- The lead card (views/chrome.js hero): words in the label colours, its pill and bar on fills ---- */
+/* ---- The lead card (views/chrome.js hero) ---- */
 html[data-app] .hero {
   gap: 12px;
   padding: 14px 16px 16px;
 }
 html[data-app] .hero-pill {
-  background: var(--q-fill-3);
-  color: var(--q-label);
+  background: var(--q-hc-well);
+  color: var(--q-hc-on);
 }
 html[data-app] .hero .q-hc-big {
   font: 600 52px/56px var(--nv-display);
   letter-spacing: -0.03em;
 }
 html[data-app] .hero .q-hc-big .dim {
-  color: var(--q-label-2);
+  margin-left: 2px;
+  color: var(--q-hc-quiet);
   font: 400 22px/1 var(--nv-display);
   opacity: 1;
 }
 html[data-app] .hero-bar {
   height: 6px;
-  background: var(--q-fill-3);
+  background: var(--q-hc-well);
 }
 html[data-app] .hero-bar > i {
-  background: var(--q-label);
-}
-html[data-app] .hero-bar.is-done > i {
-  background: var(--q-green);
+  background: var(--q-hc-on);
 }
 html[data-app] :is(.hero-tag, .hero-note) {
   margin: 0;
-  color: var(--q-label-2);
+  color: var(--q-hc-quiet);
 }
 
-/* 今天: the streak beside today's answers, its flame lit once there is one. */
+/* 今天: the streak beside today's words, its flame lit once there is one. */
 html[data-app] .hero-streak {
   display: grid;
   grid-template-columns: auto auto;
@@ -527,17 +525,17 @@ html[data-app] .hero-streak {
   justify-items: end;
   column-gap: 4px;
   flex: none;
-  color: var(--q-label-2);
+  color: var(--q-hc-quiet);
 }
 html[data-app] .hero-streak .gl {
   width: 20px;
   height: 20px;
 }
 html[data-app] .hero-streak.is-on .gl {
-  color: var(--q-orange);
+  color: var(--q-hc-on);
 }
 html[data-app] .hero-streak b {
-  color: var(--q-label);
+  color: var(--q-hc-on);
   font: 600 34px/38px var(--nv-display);
 }
 html[data-app] .hero-streak small {
@@ -608,18 +606,15 @@ html[data-app] .up-word {
   min-height: 40px;
   padding: 0 12px;
   border-radius: var(--q-r-cell);
-  background: var(--q-fill-4);
+  background: var(--q-hc-well);
 }
 html[data-app] .up-word b {
   display: block;
   overflow: hidden;
   min-width: 0;
-  color: var(--q-label);
+  color: var(--q-hc-on);
   font: 600 17px/22px var(--q-font);
   white-space: nowrap;
-}
-html[data-app] .hero .q-hc-big .dim {
-  margin-left: 2px;
 }
 /* (Today's answers of 20, quietly at the foot: the words above are the focus.) */
 html[data-app] .hero-foot {
@@ -627,11 +622,8 @@ html[data-app] .hero-foot {
   gap: 6px;
 }
 html[data-app] .hero-foot small {
-  overflow: hidden;
-  color: var(--q-label-2);
+  color: var(--q-hc-quiet);
   font: 400 13px/18px var(--q-font);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 html[data-app] .hero-foot .hero-bar {
   height: 4px;
@@ -737,3 +729,8 @@ html[data-app] .wbank-lv.is-on small {
 html[data-app] .hero + .wbank {
   margin-top: 12px;
 }
+
+/* ---- 進度's hero: the words mastered beside a ring of their share ---- */
+.prog-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.prog-hero-text { display: grid; gap: 4px; min-width: 0; }
+.prog-hero-sub { display: grid; }

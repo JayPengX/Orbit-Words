@@ -1,16 +1,17 @@
-// 今天, the home (Orbit's own look, docs/DESIGN.md §11). It says what the app
-// is at a glance (Jay 2026-11-03: "you go in the home you immediately know
-// what this do"): the lead card is today's words themselves, the English
-// words the next round asks, how many and of what kind (to review, new), the
-// streak beside them, 開始 in the app's colour (the round starts only on it,
-// on exactly those words), today's answers of 20 at its foot; then 我的字庫,
-// how many words are 精熟 and how far through each level; the word of the day;
-// where to pick up and the ways to practise as short lists; the 拼字比賽
-// paper, the streak, the weak words, the decks and the recent words.
+// 今天, the home. It says what the app is at a glance (Jay 2026-11-03: "you
+// go in the home you immediately know what this do"): the hero, in the app's
+// rose (Jay 12-22), is today's words themselves, the English words the next
+// round asks, how many and of what kind (to review, new), the streak beside
+// them, 開始 (the round starts only on it, on exactly those words), today's
+// answers of 20 at its foot; then 我的字庫, how many words are 精熟 and how far
+// through each level; the word of the day; where to pick up as tiles, each
+// with its count (該複習 first: the review starts here), and the ways to
+// practise as a short list; the 拼字比賽 paper, the streak, the weak words, the
+// decks and the recent words.
 import * as kit from '#kit/orbit.mjs';
 import * as kitUI from '#kit/ui.mjs';
 import { el, put } from '../ui.js';
-import { hero, heroPill, heroBtn, big, bar, section, tag, tile, ico } from './chrome.js';
+import { hero, heroPill, heroBtn, big, bar, section, tag, tile, ico, row, rowCard } from './chrome.js';
 import { state, t, hooks, metaLine, wordEl, locale, settingsChanged } from '../shell.js';
 import { speakButton } from '../audio.js';
 import { LEVELS, MODES, stats, toStudy, stateOf, shortMeaning, wordOfDay, hardest, pickRound, personalFactor, dayNum } from '../lib/words.mjs';
@@ -23,7 +24,7 @@ import { openPrefs, levelsText } from './prefs.js';
 import { hardRow, openHardest } from './progress.js';
 
 export function renderToday(box) {
-  const [goal, bank, wotd, go, modes, contest, streak, weak, decks, recent] = [goalHero(), bankCard(), wordOfDayCard(), continueList(), modeList(), contestCard(), streakPanel(), weakShelf(), deckShelf(), recentShelf()];
+  const [goal, bank, wotd, go, modes, contest, streak, weak, decks, recent] = [goalHero(), bankCard(), wordOfDayCard(), continueTiles(), modeList(), contestCard(), streakPanel(), weakShelf(), deckShelf(), recentShelf()];
   // Wide (Jay 2026-11-06, iPad: three phone columns, two nearly empty beside
   // one long stack): a lead band, today's words across two columns with the
   // word bank and the word of the day beside them; under it the rest dealt
@@ -116,7 +117,7 @@ function goalHero() {
     ]) : el('p', {class:'hero-note', text:chosen.length ? t('nothingLeft') : t('pickLevel') }),
     shown.length ? el('div', { class: 'up-words', style: `--n:${shown.length === 1 ? 1 : 2}` }, shown.map(w => el('span', { class: 'up-word' }, [el('b', { lang: 'en', class: 'q-fit', text: w.word })]))) : null,
     el('div', { class: 'q-hc-row' }, [heroBtn([t('go'), state.mode !== 'smart' ? t(`mode_${state.mode}`) : ''].filter(Boolean).join(' · '), () => startRound({ words }), { disabled: !chosen.length || !words.length, icon: 'play' })]),
-    el('div', { class: 'hero-foot' }, [el('small', { text: !left ? t('goalDone') : keeps ? t('goalKeep', { n: left }) : t('answersToday', { n: done, goal: DAILY_GOAL }) }), bar(done, DAILY_GOAL, `hero-bar${done >= DAILY_GOAL ? ' is-done' : ''}`)])
+    el('div', { class: 'hero-foot' }, [el('small', { text: !left ? t('goalDone') : keeps ? t('goalKeep', { n: left }) : t('answersToday', { n: done, goal: DAILY_GOAL }) }), bar(done, DAILY_GOAL, 'hero-bar')])
   ]);
 }
 
@@ -212,8 +213,11 @@ function rail(cards, cls = '') {
   return el('div', { class: `card-grid ${cls}`.trim(), style: `--cols:${n}` }, list);
 }
 
-// 繼續 as rows: new words to study, what's due, the weak round, the missed words; each its count.
-function continueList() {
+// 繼續 as tiles, each with its live count (DESIGN §1): the words due as a
+// round (複習 starts here, Jay 12-22), new words to study (their quiz once a
+// batch is studied), the words missed these three days, and 用新字聊天. (The
+// missed words as cards are 單字卡's first deck, under these.)
+function continueTiles() {
   const chosen = LEVELS.filter(l => state.levels.includes(l));
   const st = stats(state.words, state.progress);
   const due = globalThis.ORBIT_TEST?.flags?.vocabDue ? 240 : chosen.reduce((s, l) => s + st[l].due, 0);
@@ -221,20 +225,21 @@ function continueList() {
   const full = n >= state.size;
   const next = toStudy(state.words, state.progress, { levels: state.levels, n: 1, skip: new Set(state.study) }).length > 0;
   const weak = recentMisses(state.words, state.progress, { n: state.size });
-  const missed = catCounts(state.words, state.progress, { marks: state.marks }).wrong;
-  const row = (title, sub, value, onclick, disabled = false) =>
-    el('button', { class: 'q-ritem chevron', type: 'button', disabled: disabled || null, onclick }, [el('span', { class: 'q-ritem-text' }, [el('span', { class: 'q-ritem-title', text: title }), sub ? el('small', { text: sub }) : null]), el('span', { class: 'q-ritem-value num', text: String(value) })]);
-  const rows = [
-    row(full ? t('studyQuiz', { n }) : t('studyTitle'), full ? t('studyReady') : !next ? t('studyNone') : '', full ? n : `${n} / ${state.size}`, full ? () => startRound({ from: 'study' }) : startStudy, !full && (!next || !state.levels.length)),
-    due ? row(t('dueCard'), t('dueCardSub'), due, () => startRound({ dueOnly: true }), !chosen.length) : null,
-    weak.length ? row(t('weakTitle'), t('lastDays3'), weak.length, () => startRound({ list: weak })) : null,
-    missed ? row(t('missedTitle'), '', missed, () => startFlash(flashDeck(state.words, state.progress, 'wrong', { n: 20, marks: state.marks }), t('cat_wrong'))) : null,
+  const items = [
+    due ? { icon: 'history', color: 'var(--q-orange)', name: t('dueCard'), line: t('dueCardSub'), value: due.toLocaleString(), data: { go: 'due' }, onTap: () => startRound({ dueOnly: true }), off: !chosen.length } : null,
+    { icon: 'book', color: 'var(--q-indigo)', name: full ? t('studyQuiz', { n }) : t('studyTitle'), line: full ? t('studyReady') : !next ? t('studyNone') : t('studyLine', { n: state.size }), value: full ? String(n) : `${n}/${state.size}`, data: { go: 'study' }, onTap: full ? () => startRound({ from: 'study' }) : startStudy, off: !full && (!next || !state.levels.length) },
+    weak.length ? { icon: 'target', color: 'var(--q-red)', name: t('weakTitle'), line: t('lastDays3'), value: String(weak.length), data: { go: 'weak' }, onTap: () => startRound({ list: weak }) } : null,
     // 用新字聊天 (the family's AI): the words just learned, used in a short chat.
-    row(t('chatRow'), t('chatRowSub'), '', () => import('./chat.js').then(m => m.openChat(nextRound())), !state.levels.length)
-  ];
-  // (The chat is Orbit AI's: shown locked with none on the account, a tap says why: kit aiLock.)
-  rows.at(-1)?.setAttribute?.('data-ai-tap', '');
-  return section(t('continueTitle'), el('div', { class: 'q-rowcard' }, rows.filter(Boolean)));
+    { icon: 'chat', color: 'var(--q-teal)', name: t('chatRow'), line: t('chatRowSub'), data: { go: 'chat' }, ai: true, onTap: () => import('./chat.js').then(m => m.openChat(nextRound())), off: !state.levels.length }
+  ].filter(Boolean);
+  const grid = kitUI.tileGrid?.(items, { cls: 'go-tiles' }) || rowCard(items.map(it => row({ title: it.name, sub: it.line, value: it.value, icon: it.icon, color: it.color, onClick: it.onTap })));
+  items.forEach((it, i) => {
+    const b = grid.children[i];
+    if (it.off) b.disabled = true;
+    // (The chat is Orbit AI's: shown locked with none on the account, a tap says why: kit aiLock.)
+    if (it.ai) b.setAttribute('data-ai-tap', '');
+  });
+  return section(t('continueTitle'), grid);
 }
 
 // 連續天數: the streak and five weeks as a calendar (a day kept is filled).

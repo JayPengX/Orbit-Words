@@ -1,10 +1,10 @@
 // Orbit Words: English words that stay. The high-school list (levels 1 to
 // 6, every word recorded), taught by a memory model fitted to the person.
-// Four tabs: 今天 (the goal and the round, whose choices are a sheet: levels,
-// ways to learn, the sound's speed; new words, the word of the day), 複習
-// (missed, due, learning and bookmarked words, flash cards), 單字 (the whole
-// list, searched) and 進度 (how far, how well, what's coming). Any word
-// opens its sheet.
+// Three tabs: 今天 (the day's words and the round, whose choices are a sheet:
+// levels, ways to learn, the sound's speed; what to pick up, the word of the
+// day), 單字 (the whole list, searched, and the words to go back over: missed,
+// due, learning and bookmarked, with their flash cards) and 進度 (how far, how
+// well, what's coming). Any word opens its sheet.
 //
 // This file starts the app, saves and opens tabs; the screens are views/*.js,
 // the teaching lib/*.mjs. It uses no money: the progress is its own payload
@@ -24,7 +24,6 @@ import { decodePayload, encodePayload, mergeCopy } from './lib/copy.mjs';
 import { state, hooks, t, locale } from './shell.js';
 import { renderSession, busy } from './views/session.js';
 import { renderToday } from './views/today.js';
-import { renderReview } from './views/review.js';
 import { renderBrowse } from './views/browse.js';
 import { renderProgress } from './views/progress.js';
 import { openWord, closeWord, redrawWord } from './views/sheet.js';
@@ -33,8 +32,8 @@ import './testing.js';
 
 document.documentElement.lang = locale === 'zh' ? 'zh-Hant' : 'en';
 const $ = id => document.getElementById(id);
-const TABS = ['today', 'review', 'list', 'progress'];
-const VIEWS = { today: renderToday, review: renderReview, list: renderBrowse, progress: renderProgress };
+const TABS = ['today', 'list', 'progress'];
+const VIEWS = { today: renderToday, list: renderBrowse, progress: renderProgress };
 const VERSION = document.querySelector('meta[name="build-version"]')?.content || 'dev';
 
 const q = orbitSession('vocab', { lang: locale });
@@ -101,13 +100,14 @@ function render() {
   drawnTab = state.tab;
   if (running) renderSession(box);
   else {
-    VIEWS[state.tab](box);
+    // (A tab's view gives its title's line: real facts, DESIGN §1.)
+    const line = VIEWS[state.tab](box);
     // Every tab but the first opens on the kit's large title (今天 has none).
-    if (state.tab !== TABS[0]) box.prepend(kitUI.navTitle(t(`tab_${state.tab}`)));
+    if (state.tab !== TABS[0]) box.prepend(kitUI.navTitle(t(`tab_${state.tab}`), { line: line || '' }));
   }
   lockRound(running);
-  // 複習's count on its tab: the words missed last time.
-  tabNav.badge('review', catCounts(state.words, state.progress, { marks: state.marks }).wrong, { tone: 'accent' });
+  // The words missed last time, counted on 單字 (where they're gone back over).
+  tabNav.badge('list', catCounts(state.words, state.progress, { marks: state.marks }).wrong, { tone: 'accent' });
   drawnDay = fmtKit.localDay(Date.now());
 }
 
@@ -125,7 +125,7 @@ function lockRound(running) {
 }
 addEventListener('resize', () => lockRound(drawn));
 
-const TAB_ICONS = { today: 'home', review: 'history', list: 'book', progress: 'chart' };
+const TAB_ICONS = { today: 'home', list: 'book', progress: 'chart' };
 const tabNav = tabBar({ tabs: TABS.map(id => ({ id, label: t(`tab_${id}`), icon: TAB_ICONS[id] })), onSelect: (tab, { again }) => (again ? resetTab(tab) : showTab(tab)) });
 function showTab(tab) {
   state.tab = tab;
@@ -281,7 +281,7 @@ async function boot() {
 }
 if (!gated) boot();
 
-// Where the address points: a tab (#review), or a word (#word=abandon, its
+// Where the address points: a tab (#list), or a word (#word=abandon, its
 // sheet over the open tab). At start, and whenever it changes while the app
 // is open (a link, a notice's tap). A guide (#help=…) is the kit's: it opens
 // the Orbit Pass sheet.

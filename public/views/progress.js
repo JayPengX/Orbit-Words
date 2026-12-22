@@ -1,12 +1,12 @@
-// 進度: how far (the words mastered, the level and points, the best
-// streak), how well (accuracy, time, days), what's been done and what's
-// coming (one chart, two ways), each level by state, and how long words
-// stay remembered: the model's fit, and the words forgotten most (a sheet;
-// in the page when wide).
+// 進度: how far (the words mastered: the hero, in the app's colour, with a
+// ring of their share; the level and points in the title's line), how well
+// (accuracy, time, days), what's been done and what's coming (one chart, two
+// ways), each level by state, and how long words stay remembered: the
+// model's fit, and the words forgotten most (a sheet; in the page when wide).
 import * as kitUI from '#kit/ui.mjs';
 import * as kit from '#kit/orbit.mjs';
 import { el, put, segmented } from '../ui.js';
-import { bar, stats, section, row, rowCard } from './chrome.js';
+import { bar, stats, section, row, rowCard, hero, big } from './chrome.js';
 import { state, t, joined, percent, levelName, locale } from '../shell.js';
 import { speakButton } from '../audio.js';
 import { stats as wordStats, hardest, shortMeaning, personalFactor } from '../lib/words.mjs';
@@ -16,16 +16,11 @@ import { openWord } from './sheet.js';
 
 const view = { chart: 'past', picked: false };
 
+// Returns the title's line: the level and the points.
 export function renderProgress(box) {
   const a = wordStats(state.words, state.progress).all;
   const lv = levelOf(xpOf(state.progress), locale);
-  // The answer to 進度: how many words are held. Open on the page, not in a card.
-  const top = el('section', { class: 'q-focus' }, [
-    el('span', { class: 'q-focus-label', text: t('stMastered') }),
-    el('b', { class: 'q-focus-value' }, [a.mastered.toLocaleString(), el('span', { class: 'dim', text: ` / ${a.total.toLocaleString()}` })]),
-    bar(a.mastered, a.total, 'q-focus-bar'),
-    el('span', { class: 'q-focus-sub', text: `Lv ${lv.level} ${lv.title} · ${xpText(xpOf(state.progress))}` })
-  ]);
+  const top = masteredHero(a);
   const wide = kit.screenFit().wide;
   const [well, activity, levels, memory] = [howWell(), section(t('activityTitle'), chartCard()), section(t('levelsTitle'), levelsCard()), section(t('memoryTitle'), memoryCard({ inline: wide }))];
   // Wide (Jay 2026-11-06, iPad: one column long beside two short ones): the
@@ -34,13 +29,34 @@ export function renderProgress(box) {
   // Under them the words forgotten most, in the page (Jay 2026-11-14, his
   // laptop: the page's lower half empty while they sat behind a row).
   const parts = [top, well, activity, levels, memory].filter(Boolean);
-  if (!wide) return put(box, ...parts);
+  const line = `Lv ${lv.level} ${lv.title} · ${xpText(xpOf(state.progress))}`;
+  if (!wide) {
+    put(box, ...parts);
+    return line;
+  }
   const hard = hardBand();
   well?.classList.add('span2');
   // (Three across on a computer: one row, the cards one height, never three ragged ends.)
   const row = kit.screenFit().w3 ? el('div', { class: 'prog-row' }, [activity, levels, memory]) : el('div', { class: 'q-flow tab-flow' }, [activity, levels, memory]);
   put(box, el('div', { class: 'wide-lead' }, [top, well].filter(Boolean)), row, hard);
   kitUI.flowColumns(box);
+  return line;
+}
+
+// The answer to 進度, the hero (Jay 12-22): how many words are held, of how
+// many, a ring of their share; how many are being learnt and how many are
+// still to come.
+function masteredHero(a) {
+  const share = a.total ? a.mastered / a.total : 0;
+  const pct = share * 100;
+  const label = pct > 0 && pct < 10 ? `${pct.toFixed(1)}%` : `${Math.round(pct)}%`;
+  const ring = kitUI.progressRing?.(share, { size: 88, stroke: 8, label }) || null;
+  return hero('check', t('stMastered'), null, [
+    el('div', { class: 'prog-hero' }, [
+      el('div', { class: 'prog-hero-text' }, [big(a.mastered.toLocaleString(), ` / ${a.total.toLocaleString()}`), el('p', { class: 'q-hc-sub prog-hero-sub' }, [el('span', { text: `${t('stLearning')} ${a.learning.toLocaleString()}` }), el('span', { text: `${t('stLeft')} ${(a.total - a.seen).toLocaleString()}` })])]),
+      ring
+    ])
+  ]);
 }
 
 // Accuracy and time: every answer, and the last 7 days.

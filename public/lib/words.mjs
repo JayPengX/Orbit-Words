@@ -172,7 +172,7 @@ export function stateOf(p) {
 // right means known.
 // Returns the word's new progress and whether this answer mastered it for
 // the first time.
-// `how` (a miss): how it went wrong, kept to show it again in 複習: 'u' not
+// `how` (a miss): how it went wrong, kept to show it again in 單字: 'u' not
 // known (不認識), 'm' the wrong meaning picked, 'w' the wrong word picked
 // from its meaning, 'e' by ear, 's' misspelt.
 export function grade(p, correct, { now = Date.now(), chose = null, typed = '', type = 'meaning', ms = 0, word = '', check = false, factor = 1, how = '' } = {}) {
@@ -324,7 +324,7 @@ export const retryType = (type, word = null) => (type === 'meaning' || type === 
 // apart side by side. Then the round is ordered so words that look alike
 // aren't asked one after the other (interleaved, never blocked).
 // `skip`: words not to bring in new (a studied batch waiting for its quiz).
-// `dueOnly`: the due words alone, the weakest first (繼續's 該複習 row: it
+// `dueOnly`: the due words alone, the weakest first (繼續's 該複習 tile: it
 // counts the words due, and a tap on 該複習 3 asked those 3 and 7 new ones).
 const HOLD = 60;
 export function pickRound(words, progress, { levels = LEVELS, size = 10, now = Date.now(), random = Math.random, skip = new Set(), factor = 1, dueOnly = false } = {}) {
