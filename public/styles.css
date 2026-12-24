@@ -116,7 +116,7 @@ h1, h2, h3, p { margin: 0; }
 .contest-part small { white-space: nowrap; }
 .contest-ask .speak.big { margin: 4px 0; }
 .contest-time { justify-self: stretch; height: 4px; border-radius: 99px; background: var(--q-fill-3); overflow: hidden; }
-.contest-time > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.25s linear; }
+.contest-time > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--q-dur-medium, 0.28s) linear; }
 .contest-sentence { font: 500 19px/1.55 var(--q-font); text-align: left; justify-self: stretch; }
 .contest-sentence .blank { display: inline-block; min-width: 4em; border-bottom: 2px solid var(--accent); }
 .contest-sentence .filled { color: var(--accent); }
@@ -197,7 +197,7 @@ h1, h2, h3, p { margin: 0; }
 .run-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 4px 0 16px; }
 .run-head .q-close .gl, .run-head .q-close svg, .q-sheet-head .q-close svg { width: 18px; height: 18px; }
 .run-bar { height: 8px; border-radius: 99px; background: var(--q-fill-3); overflow: hidden; }
-.run-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.3s; }
+.run-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--q-dur-medium, 0.28s); }
 .run-right { color: var(--q-label-2); font: 500 15px/1 var(--q-font-rounded); white-space: nowrap; }
 /* The question: what's asked over the word (or meaning, or sound), centred. */
 .ask-card { display: grid; justify-items: center; gap: var(--q-s-3); padding: var(--q-s-4) var(--q-s-4) var(--q-s-5); text-align: center; }
@@ -210,7 +210,7 @@ h1, h2, h3, p { margin: 0; }
 .diff-wrap { max-width: 100%; font-size: min(22px, calc((var(--q-vw, 100vw) - 110px) / (var(--len, 8) * 0.7))); }
 /* The answers. */
 .choices { display: grid; gap: 10px; margin-top: 16px; }
-.choice { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 16px 10px 12px; border: 2px solid transparent; border-radius: var(--q-r-cell); background: var(--q-surface); text-align: left; font: 600 17px/1.3 var(--q-font); transition: transform var(--q-dur-snappy) var(--q-spring-snappy), border-color 0.2s, background-color 0.2s, opacity 0.2s; }
+.choice { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 16px 10px 12px; border: 2px solid transparent; border-radius: var(--q-r-cell); background: var(--q-surface); text-align: left; font: 600 17px/1.3 var(--q-font); transition: transform var(--q-dur-snappy) var(--q-spring-snappy), border-color var(--q-dur-quick, 0.18s), background-color var(--q-dur-quick, 0.18s), opacity var(--q-dur-quick, 0.18s); }
 .choice:active:not(:disabled) { transform: scale(0.97); }
 .choice:disabled { cursor: default; }
 .choice-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--q-fill-3); color: var(--q-label-2); font: 500 14px/1 var(--q-font-rounded); }
@@ -281,7 +281,7 @@ h1, h2, h3, p { margin: 0; }
 .just .choice.right, .just .slot.right { animation: w-right var(--q-dur-bouncy) var(--q-spring-bouncy); }
 .just .choice.wrong, .just .slot.wrong { animation: w-shake 0.42s ease; }
 /* (Its content rises, not the card: a transform on it would carry the pinned 下一題 with it.) */
-.answered.just > .verdict { animation: w-fade 160ms ease-out both; }
+.answered.just > .verdict { animation: w-fade var(--q-dur-quick, 0.18s) ease-out both; }
 /* One fade for the whole answer. The prompt and Next stay anchored. */
 @keyframes w-right { 35% { transform: scale(1.05); } }
 @keyframes w-shake { 15% { transform: translateX(-6px); } 35% { transform: translateX(5px); } 55% { transform: translateX(-3px); } 75% { transform: translateX(2px); } }
