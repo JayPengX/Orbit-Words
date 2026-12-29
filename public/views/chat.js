@@ -40,7 +40,7 @@ export async function openChat(next = []) {
       turns.push({ who: 'me', text: said });
       const think = ai.aiAnswerWait?.({ text: t('chatBusy'), rows: 1, pics: false }) || ai.aiThinking(t('chatBusy'));
       log.append(think);
-      think.scrollIntoView?.({ block: 'nearest' });
+      chat?.asked(mine);
       const r = await ai.aiCall('words-chat', { words: words.map(w => w.word), used: [...used], turns: turnsToSend(turns), lang: locale });
       think.remove();
       bar.busy(false);
@@ -63,10 +63,13 @@ export async function openChat(next = []) {
       if (done() && !told) (told = true), log.append(el('p', { class: 'chat-done', text: t('chatDone', { n: words.length }) }));
       turns.push({ who: 'ai', text: reply });
       log.append(bubble('ai', reply));
-      log.lastElementChild?.scrollIntoView?.({ block: 'nearest' });
+      chat?.answered();
     }
   });
   drawChips();
   const foot = el('div', { class: 'q-sheet-foot chat-foot' }, [bar, ai.aiNote(t('chatNote'))]);
-  kitUI.sheet({ title: t('chatTitle'), detent: 'large', cls: 'chat-sheet', body: [el('p', { class: 'muted chat-lede', text: t('chatLede') }), chips, log], foot });
+  // (As small as its words until the first question, then full: never a tall empty sheet, Jay 12-29. An older kit: full from the start.)
+  // (typing: back and forth, so the keys stay up between lines.)
+  const chat = kitUI.chatLog?.(log, { foot, typing: true });
+  kitUI.sheet({ title: t('chatTitle'), detent: chat ? '' : 'large', cls: 'chat-sheet', body: [el('p', { class: 'muted chat-lede', text: t('chatLede') }), chips, log], foot });
 }
