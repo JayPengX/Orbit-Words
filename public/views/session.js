@@ -9,6 +9,7 @@
 //   flash   cards to flip through (a review category or bookmarks), swiped
 //           or tapped; looking doesn't count, the test on the deck after does.
 //   contest 拼字比賽, a timed paper (views/contest.js).
+import * as kitUI from '#kit/ui.mjs';
 import { haptic } from '#kit/orbit.mjs';
 import { el, put, toast, diffLine } from '../ui.js';
 import { state, t, hooks, hintOf, moreOf, metaLine, levelName, wordEl } from '../shell.js';
@@ -304,6 +305,7 @@ document.addEventListener('keydown', e => {
 export function startStudy() {
   const list = toStudy(state.words, state.progress, { levels: state.levels, n: Math.max(0, state.size - state.study.length), skip: new Set(state.study) });
   if (!list.length) return toast(t('studyNone'));
+  kitUI.usageCount?.('learn', 'study');
   state.session = { kind: 'study', home: state.tab, list, i: 0 };
   hooks.render();
   speak(list[0]);
@@ -355,6 +357,7 @@ function renderStudy(box, s) {
 // (a round on just these words), and that does.
 export function startFlash(deck, label = '') {
   if (!deck.length) return toast(t('flashEmpty'));
+  kitUI.usageCount?.('learn', 'flash');
   state.session = { kind: 'flash', home: state.tab, deck, i: 0, flipped: false, seen: new Set([deck[0].key]), label };
   hooks.render();
   speak(deck[0]);

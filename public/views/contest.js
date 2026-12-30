@@ -49,6 +49,7 @@ export function contestCard() {
 // ---- Running it ---------------------------------------------------------------------------
 
 export function startContest() {
+  kitUI.usageCount?.('learn', 'contest');
   const shape = paperOf(paperId());
   const paper = makePaper(state.words, state.progress, { shape, more: state.more });
   const items = [...paper.spell.map(word => ({ part: 'spell', word })), ...paper.single.map(q => ({ part: 'single', word: q.word, q })), ...paper.group.map(q => ({ part: 'group', word: q.word, q }))];

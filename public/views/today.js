@@ -175,6 +175,7 @@ function modeList() {
 const glyphIco = name => el('i', { class: 'gl', 'aria-hidden': 'true', html: ico(name) });
 function pickMode(m) {
   if (state.mode === m) return;
+  kitUI.usageCount?.('mode', m);
   state.mode = m;
   settingsChanged();
   hooks.render();
