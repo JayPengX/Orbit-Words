@@ -25,61 +25,13 @@ import { hardRow, openHardest } from './progress.js';
 
 export function renderToday(box) {
   const [goal, bank, wotd, go, modes, contest, streak, weak, decks, recent] = [goalHero(), bankCard(), wordOfDayCard(), continueTiles(), modeList(), contestCard(), streakPanel(), weakShelf(), deckShelf(), recentShelf()];
-  // A tablet or a computer: the kit's board, today's words across two columns, the word bank and the day's word beside them.
-  if (kitUI.board && kit.screenFit()?.float) {
+  // A wide screen: the kit's board, today's words across two columns, the word bank and the day's word beside them (two columns: a phone on its side, an iPad upright).
+  if (kitUI.board && (kit.screenFit()?.float || kit.screenFit()?.side)) {
     const phone = [goal, bank, wotd, go, modes, contest, streak, weak, decks, recent];
     put(box, kitUI.board({ phone, cols3: [{ span: 2, parts: [goal], cols: [[go, contest, decks], [modes]] }, [bank, wotd, streak, weak, recent]], cols2: [[goal, go, contest, decks, weak], [bank, wotd, modes, streak, recent]] }));
     return;
   }
-  // A phone on its side (Jay 2026-11-06, iPad: three phone columns, two nearly empty beside
-  // one long stack): a lead band, today's words across two columns with the
-  // word bank and the word of the day beside them; under it the rest dealt
-  // into columns of even height (the kit's flowColumns), read in the phone's order.
-  put(box, ...wideOrPhone([goal, bank, wotd], [go, modes, contest, streak, weak, decks, recent]));
-  kitUI.flowColumns(box);
-  evenUp(box);
-}
-
-// Wide: the columns end near one line. The shelves that can give (the
-// recent words a row at a time, the weak words down to two) give where a
-// column runs past the others by more than half a row, and the columns are
-// dealt again (Jay 2026-11-14, his laptop: three columns ending at three
-// heights, the last a row and a half past the rest).
-function evenUp(box) {
-  const flow = box.querySelector('.q-flow.q-flow-laid');
-  if (!flow) return;
-  for (let pass = 0; pass < 6; pass++) {
-    const cols = [...flow.children].filter(c => c.classList.contains('q-flow-col') && c.lastElementChild);
-    if (cols.length < 2) return;
-    const ends = cols.map(c => c.lastElementChild.getBoundingClientRect().bottom);
-    const top = Math.max(...ends);
-    const tall = cols[ends.indexOf(top)];
-    const next = Math.max(...ends.filter((_, i) => cols[i] !== tall));
-    const cut = giveRow(tall, top - next);
-    if (!cut) return;
-    kitUI.flowColumns(box);
-  }
-}
-// One row off a shelf in this column, when it is over half of what the column runs past; false when none can give.
-function giveRow(col, over) {
-  const rail = col.querySelector('.recent-rail');
-  if (rail) {
-    const n = Number(getComputedStyle(rail).getPropertyValue('--cols')) || 1;
-    const cards = [...rail.children];
-    const rowH = cards[0]?.getBoundingClientRect().height + 12;
-    if (cards.length > n && over > rowH / 2) return cards.slice(-(cards.length % n || n)).forEach(c => c.remove()), true;
-  }
-  const rows = [...(col.querySelector('.weak-shelf .q-rowcard')?.children || [])];
-  if (rows.length > 2 && over > rows[0].getBoundingClientRect().height / 2) return rows.at(-1).remove(), true;
-  return false;
-}
-
-// The phone's one column, or (q-wide, with the kit's flowColumns) the lead
-// band and a .q-flow under it.
-function wideOrPhone([goal, ...side], rest) {
-  const fit = kit.screenFit() || {};
-  if (!fit.wide) return [goal, ...side, ...rest].filter(Boolean);
-  return [el('div', { class: 'wide-lead' }, [goal, el('div', { class: 'today-side' }, side.filter(Boolean))]), el('div', { class: 'q-flow tab-flow' }, rest.filter(Boolean))];
+  put(box, ...[goal, bank, wotd, go, modes, contest, streak, weak, decks, recent].filter(Boolean));
 }
 
 // The next round, picked once and kept while nothing it was picked from has

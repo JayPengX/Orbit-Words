@@ -159,11 +159,12 @@ tabNav.select(state.tab);
 q.on('wallet', quietRefresh);
 // A new kind of screen (turned on its side, a window made wider): the tab laid out again for it.
 // (A board lays itself out for its width: a word opened beside it never redraws it, so the word tapped stays put.)
-let onBoard = Boolean(kit.screenFit().float);
+const boardFit = () => ((kit.screenFit().float || kit.screenFit().side) ? `${kit.screenFit().side}` : '');
+let onBoard = boardFit();
 kit.onScreen(() => {
   const was = onBoard;
-  onBoard = Boolean(kit.screenFit().float);
-  if (state.loaded && !(was && onBoard && document.querySelector('.tab-panel:not([hidden]) > .q-board'))) quietRefresh();
+  onBoard = boardFit();
+  if (state.loaded && !(was && was === onBoard && document.querySelector('.tab-panel:not([hidden]) > .q-board'))) quietRefresh();
 });
 
 // Notices (the kit's: a banner on screen, a system notice in the background

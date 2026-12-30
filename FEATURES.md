@@ -18,3 +18,4 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - Streaks — `public/views/today.js`: `streak`
 - 用新字聊天 (a chat in English using the new words, each line fixed) — `public/lib/i18n.mjs`, `public/views/chat.js`: `用新字聊天`, `words-chat`
 - A word's sound plays with the iPhone on silent (loud while it's said, ambient again after, music only dipping; Jay 12-13) — `public/lib/sound.mjs`, `public/audio.js`: `loud`, `quiet`
+- A phone on its side: today's card with 開始 whole on the screen; 今天 and 進度 in two set columns — `public/styles.css`: `q-side`

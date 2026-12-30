@@ -21,29 +21,18 @@ export function renderProgress(box) {
   const a = wordStats(state.words, state.progress).all;
   const lv = levelOf(xpOf(state.progress), locale);
   const top = masteredHero(a);
-  const { wide, float } = kit.screenFit();
+  const { wide, float, side } = kit.screenFit();
   const [well, activity, levels, memory] = [howWell(), section(t('activityTitle'), chartCard()), section(t('levelsTitle'), levelsCard()), section(t('memoryTitle'), memoryCard({ inline: wide || float }))];
-  // Wide (Jay 2026-11-06, iPad: one column long beside two short ones): the
-  // words held and the four numbers in one row, then the chart, the levels
-  // and the memory side by side (the kit's flowColumns), in the phone's order.
-  // Under them the words forgotten most, in the page (Jay 2026-11-14, his
-  // laptop: the page's lower half empty while they sat behind a row).
   const parts = [top, well, activity, levels, memory].filter(Boolean);
-  // (A tablet or a computer: the kit's board.)
-  const onBoard = Boolean(kitUI.board && float);
+  // (A wide screen, a phone on its side too: the kit's board.)
+  const onBoard = Boolean(kitUI.board && (float || side));
   const line = `Lv ${lv.level} ${lv.title} · ${xpText(xpOf(state.progress))}`;
   if (onBoard) {
-    const hard = hardBand(true);
+    const hard = hardBand();
     put(box, kitUI.board({ phone: [...parts, hard], cols3: [[top, activity], [well, levels], [memory, hard]], cols2: [[top, activity, memory], [well, levels, hard]] }));
     return line;
   }
-  if (!wide) {
-    put(box, ...parts);
-    return line;
-  }
-  const hard = hardBand();
-  put(box, el('div', { class: 'wide-lead' }, [top, well].filter(Boolean)), el('div', { class: 'q-flow tab-flow' }, [activity, levels, memory]), hard);
-  kitUI.flowColumns(box);
+  put(box, ...parts);
   return line;
 }
 
@@ -154,13 +143,11 @@ function memoryCard({ inline = false } = {}) {
   ];
 }
 
-// Wide: the words forgotten most in the page, two lists side by side (one in a board's column).
-function hardBand(column = false) {
+// Wide: the words forgotten most, in the page.
+function hardBand() {
   const hard = hardest(state.words, state.progress, 8);
   if (!hard.length) return null;
-  const half = Math.ceil(hard.length / 2);
-  const lists = !column && hard.length > 3 ? [hard.slice(0, half), hard.slice(half)] : [hard];
-  return section(t('hardTitle'), el('div', { class: 'hard-band' }, lists.map(l => el('div', { class: 'q-rowcard words' }, l.map(hardRow)))));
+  return section(t('hardTitle'), el('div', { class: 'q-rowcard words' }, hard.map(hardRow)));
 }
 
 // The words forgotten most, each with what it was mistaken for.
