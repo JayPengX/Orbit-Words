@@ -25,7 +25,13 @@ import { hardRow, openHardest } from './progress.js';
 
 export function renderToday(box) {
   const [goal, bank, wotd, go, modes, contest, streak, weak, decks, recent] = [goalHero(), bankCard(), wordOfDayCard(), continueTiles(), modeList(), contestCard(), streakPanel(), weakShelf(), deckShelf(), recentShelf()];
-  // Wide (Jay 2026-11-06, iPad: three phone columns, two nearly empty beside
+  // A tablet or a computer: the kit's board, today's words across two columns, the word bank and the day's word beside them.
+  if (kitUI.board && kit.screenFit()?.float) {
+    const phone = [goal, bank, wotd, go, modes, contest, streak, weak, decks, recent];
+    put(box, kitUI.board({ phone, cols3: [{ span: 2, parts: [goal], cols: [[go, contest, decks], [modes]] }, [bank, wotd, streak, weak, recent]], cols2: [[goal, go, contest, decks, weak], [bank, wotd, modes, streak, recent]] }));
+    return;
+  }
+  // A phone on its side (Jay 2026-11-06, iPad: three phone columns, two nearly empty beside
   // one long stack): a lead band, today's words across two columns with the
   // word bank and the word of the day beside them; under it the rest dealt
   // into columns of even height (the kit's flowColumns), read in the phone's order.
@@ -73,7 +79,6 @@ function giveRow(col, over) {
 function wideOrPhone([goal, ...side], rest) {
   const fit = kit.screenFit() || {};
   if (!fit.wide) return [goal, ...side, ...rest].filter(Boolean);
-  goal.classList.add('span2');
   return [el('div', { class: 'wide-lead' }, [goal, el('div', { class: 'today-side' }, side.filter(Boolean))]), el('div', { class: 'q-flow tab-flow' }, rest.filter(Boolean))];
 }
 

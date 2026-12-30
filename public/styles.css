@@ -364,31 +364,25 @@ h1, h2, h3, p { margin: 0; }
 .try-err { color: var(--q-label-2); font-size: 15px; }
 
 /* ==== Every screen, either way up (Jay 2026-10-31; Orbit-Core DESIGN §10) ====
-   Wide (q-wide): 今天 and 進度 in two columns (three on q-w3), 單字
+   Wide (q-wide): 今天 and 進度 in columns, 單字
    its list beside the word opened (views/chrome.js columns, sheet.js
    wordPane). A tab with one column (a round, the cards, the paper, an empty
    list) stays a phone's reading width in the middle. */
 :root.q-wide { --q-page-max: var(--q-wide-max, 1180px); }
 .tab-col > :first-child { margin-top: 0; }
 .tab-col > .q-section:first-child .q-section-head { margin-top: 0; }
-:root.q-wide .tab-panel:not(:has(> :is(.tab-cols, .tab-flow, .wide-lead))) { max-width: 720px; margin-inline: auto; }
-/* A tab's lead band on wide screens (Jay 2026-11-06, iPad: three phone columns,
-   two nearly empty beside one long stack): its first cards in one row of
-   one height, the one marked .span2 across two of the three columns (今天's
-   words; 進度's numbers, four in a row); the rest under it in the kit's
-   .q-flow (columns of even height). */
+:root.q-wide .tab-panel:not(:has(> :is(.tab-cols, .tab-flow, .wide-lead, .q-board))) { max-width: 720px; margin-inline: auto; }
+/* 今天 and 進度 on a tablet or a computer are the kit's board (today.js, progress.js). On a phone's
+   side: the first cards in one row of one height, the rest under it in the kit's .q-flow. */
 .wide-lead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--q-s-5, 24px); align-items: stretch; margin-bottom: 16px; }
-:root.q-w3 .wide-lead { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-:root.q-w3 .wide-lead > .span2 { grid-column: span 2; }
 .tab-panel .wide-lead > * { margin: 0; min-width: 0; }
 .wide-lead > .q-section > .q-stats { height: 100%; align-content: center; }
-:root.q-w3 .wide-lead > .span2 > .q-stats { --q-stats-n: 4; }
 .today-side { display: flex; flex-direction: column; }
 .today-side > .q-section { display: flex; flex-direction: column; flex: 1; }
 .today-side > .q-section > :last-child { flex: 1; }
 .today-side > .wbank + .q-section .q-section-head { margin-top: 18px; }
 /* (Across two columns, today's words three to a row when they fill the rows.) */
-:root.q-w3 .wide-lead .up-words:is(:has(> :nth-child(6):last-child), :has(> :nth-child(3):last-child)) { --n: 3 !important; }
+.q-board-across .up-words:is(:has(> :nth-child(6):last-child), :has(> :nth-child(3):last-child)) { --n: 3 !important; }
 /* 單字: the word's column itself sticks (inside the grid, as tall as the list), so the
    word beside the list stays in view all the way down (Jay 2026-11-06: it scrolled away with the
    list's first screen; a sticky pane inside a column only its own height never stuck). */
@@ -453,18 +447,9 @@ html.run-lock, html.run-lock body { overflow: hidden; overscroll-behavior: none;
 .chat-why, .chat-err { display: block; margin-top: 4px; font-size: 13px; opacity: 0.9; }
 .chat-done { align-self: center; margin: var(--q-s-1) 0; color: var(--q-good, var(--q-green)); font-weight: 600; font-size: 14px; text-align: center; }
 .chat-foot { display: grid; gap: 6px; }
-/* 進度 on a computer (Jay 2026-11-14, his laptop: three cards ending at three
-   heights over an empty lower half): the chart, the levels and the memory in
-   one row of one height; the words forgotten most under them, two lists side by side. */
-.prog-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--q-s-5, 24px); align-items: stretch; }
-.tab-panel .prog-row > .q-section { display: flex; flex-direction: column; margin-top: 0; }
-.prog-row > .q-section > .q-card { flex: 1; align-content: space-between; }
+/* 進度 when wide: the words forgotten most in the page, two lists side by side. */
 .hard-band { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px var(--q-s-5, 24px); align-items: start; }
 .hard-band > .q-rowcard { margin: 0; }
-/* A computer's page starts level with the side bar's name, never against the
-   window's top edge (Jay 2026-11-14: "no gap on top"). */
-html.q-tabrail.q-desk .page { padding-top: calc(var(--q-top) + 20px); }
-
 /* Adaptive */
 
 /* The day's count says how far along on its own: no ring beside it, no wash on the card, no rim on

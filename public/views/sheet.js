@@ -60,7 +60,7 @@ export function openWord(word) {
   if (!dialog?.isConnected) {
     box = el('div', { class: 'word-body' });
     lead = el('span', { class: 'sheet-lead' });
-    shell = kitUI.sheet({ title: '', lead, body: [box], cls: 'word-sheet', detent: 'large', closeLabel: t('close'), onClose: () => (dialog = null) });
+    shell = kitUI.sheet({ title: '', lead, body: [box], cls: 'word-sheet', detent: 'large', beside: !state.session && !kitUI.covered?.(), closeLabel: t('close'), onClose: () => (dialog = null) });
     dialog = shell.el;
   }
   draw(word, inSheet);
